@@ -879,3 +879,32 @@ header.compact .nav-links a { padding-inline: clamp(.2rem, 1vw, .75rem); justify
     background: Highlight;
   }
 }
+
+/* A secondary, personal link, separate from research-group and colleague cards. */
+.personal-project {
+  margin-block-start: 1.4rem;
+  padding-block-start: 1.05rem;
+  border-block-start: 1px solid var(--line);
+}
+.personal-project-label {
+  display: block;
+  color: var(--ink-soft);
+  font-size: .875rem;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.personal-project-link {
+  display: inline-block;
+  margin-block-start: .25rem;
+  padding-block: .3rem;
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.55;
+  text-underline-offset: .23em;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: currentColor;
+}
+.personal-project-link:hover { text-decoration-thickness: 2px; }
+.personal-project-link:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }

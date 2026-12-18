@@ -172,7 +172,9 @@ window.researchUpdatesCopy = {
     "software": "Research software",
     "softwareText": "Reconstruct the histories of selected super-droplets in SCALE-SDM using forward, backward or two-pass hybrid tracking. The archived release corresponds to the GMD paper. The development repository may include later changes.",
     "softwareCitationTitle": "Cite the software",
-    "softwareCitationHint": "BibTeX for the archived version on Zenodo."
+    "softwareCitationHint": "BibTeX for the archived version on Zenodo.",
+    "personalProject": "Personal project",
+    "travelAtlas": "Japan Travel Atlas · 47 Prefectures"
   },
   "zh-Hans": {
     "pageTitle": "殷翀之 — 云微物理",
@@ -347,7 +349,9 @@ window.researchUpdatesCopy = {
     "software": "研究软件",
     "softwareText": "在 SCALE-SDM 中，可以通过前向追踪、后向追踪或两遍混合追踪（TPHT），重建所选超水滴的历史。Zenodo 保存的是 GMD 论文对应的版本，GitHub 上的开发版可能包含后续改动。",
     "softwareCitationTitle": "引用软件",
-    "softwareCitationHint": "以下 BibTeX 对应 Zenodo 上的归档版本。"
+    "softwareCitationHint": "以下 BibTeX 对应 Zenodo 上的归档版本。",
+    "personalProject": "个人项目",
+    "travelAtlas": "日本 47 都道府县旅行图鉴与行程规划"
   },
   "ja": {
     "pageTitle": "殷翀之 — 雲微物理",
@@ -522,7 +526,9 @@ window.researchUpdatesCopy = {
     "software": "研究用ソフトウェア",
     "softwareText": "SCALE-SDM で、前方追跡、後方追跡、または Two-Pass Hybrid Tracking（TPHT）により、選んだ超水滴の履歴を再構成します。保存版は GMD 論文に対応しています。開発用リポジトリには、その後の変更が含まれている場合があります。",
     "softwareCitationTitle": "このソフトウェアを引用",
-    "softwareCitationHint": "Zenodo に保存されたバージョンの BibTeX 引用情報です。"
+    "softwareCitationHint": "Zenodo に保存されたバージョンの BibTeX 引用情報です。",
+    "personalProject": "個人プロジェクト",
+    "travelAtlas": "日本47都道府県の旅図鑑・旅程プランナー"
   },
   "zh-Hant": {
     "pageTitle": "殷翀之 — 雲微物理",
@@ -697,7 +703,9 @@ window.researchUpdatesCopy = {
     "software": "研究軟體",
     "softwareText": "在 SCALE-SDM 中，可以透過前向追蹤、後向追蹤或兩遍混合追蹤（TPHT），重建所選超水滴的歷程。Zenodo 收錄的是 GMD 論文對應的版本，GitHub 上的開發版可能包含後續修改。",
     "softwareCitationTitle": "引用軟體",
-    "softwareCitationHint": "以下 BibTeX 對應 Zenodo 典藏的版本。"
+    "softwareCitationHint": "以下 BibTeX 對應 Zenodo 典藏的版本。",
+    "personalProject": "個人專案",
+    "travelAtlas": "日本 47 都道府縣旅遊圖鑑與行程規劃"
   },
   "ko": {
     "pageTitle": "Chongzhi Yin — 구름 미세물리",
@@ -872,7 +880,9 @@ window.researchUpdatesCopy = {
     "software": "연구용 소프트웨어",
     "softwareText": "SCALE-SDM에서 순방향 추적, 역방향 추적 또는 Two-Pass Hybrid Tracking(TPHT)으로 선택한 슈퍼드롭의 이력을 재구성합니다. 아카이브에는 GMD 논문에 해당하는 버전을 보관하고 있습니다. 개발 저장소에는 이후 변경 사항이 포함되어 있을 수 있습니다.",
     "softwareCitationTitle": "소프트웨어 인용",
-    "softwareCitationHint": "Zenodo에 보관된 버전의 BibTeX 인용 정보입니다."
+    "softwareCitationHint": "Zenodo에 보관된 버전의 BibTeX 인용 정보입니다.",
+    "personalProject": "개인 프로젝트",
+    "travelAtlas": "일본 47개 도도부현 여행 가이드와 일정 플래너"
   },
   "ar": {
     "pageTitle": "يين شونچي — الفيزياء الدقيقة للسحب",
@@ -1047,6 +1057,8 @@ window.researchUpdatesCopy = {
     "software": "برمجيات البحث",
     "softwareText": "تتيح هذه البرمجيات إعادة بناء مسارات قطيرات فائقة مختارة وتطوّر خصائصها في SCALE-SDM باستخدام التتبّع الأمامي أو الخلفي أو التتبّع الهجين على مرحلتين (TPHT). يتوافق الإصدار المؤرشف مع البحث المنشور في GMD. وقد يتضمّن مستودع التطوير تعديلات لاحقة.",
     "softwareCitationTitle": "الاستشهاد بالبرنامج",
-    "softwareCitationHint": "بيانات الاستشهاد بالإصدار المؤرشف على Zenodo بصيغة BibTeX."
+    "softwareCitationHint": "بيانات الاستشهاد بالإصدار المؤرشف على Zenodo بصيغة BibTeX.",
+    "personalProject": "مشروع شخصي",
+    "travelAtlas": "أطلس السفر إلى اليابان وتخطيط الرحلات في المحافظات الـ 47"
   }
 };

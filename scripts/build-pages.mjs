@@ -65,10 +65,14 @@ for (const dir of ['', 'tpht/']) {
         .replace('data-explore href="tpht/"','data-explore href="../tpht/'+locale.toLowerCase()+'/"')
         .replace('data-profile href="../"','data-profile href="../../'+locale.toLowerCase()+'/"');
     }
+    if (!dir) {
+      const target = locale && (lang.startsWith('zh') ? 'zh' : lang === 'ja' ? 'ja' : 'en');
+      out = out.replace(/(data-atlas-link href="https:\/\/yinchongzhi\.github\.io\/japan-travel\/)(?:\?lang=\w+)?"/, '$1'+(target ? '?lang='+target : '')+'"');
+    }
     write(path(locale)+'index.html', out);
     urls.push(url);
   }
 }
 write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+
-  urls.map(url=>'  <url><loc>'+url+'</loc><lastmod>2026-12-12</lastmod></url>').join('\n')+'\n</urlset>\n');
+  [...urls, origin+'japan-travel/'].map(url=>'  <url><loc>'+url+'</loc><lastmod>'+(url.startsWith(origin+'tpht/') ? '2026-12-12' : '2026-12-18')+'</lastmod></url>').join('\n')+'\n</urlset>\n');
 console.log('Built '+urls.length+' pages.');

@@ -54,6 +54,13 @@ function applyLanguage(requestedLanguage, animate, persist) {
       document.querySelector('meta[property="og:description"]')?.setAttribute('content', description);
     }
     document.querySelector('meta[property="og:title"]')?.setAttribute('content', document.title);
+    const travelAtlas = document.querySelector('[data-atlas-link]');
+    if (travelAtlas) {
+      const destination = new URL(travelAtlas.href);
+      const atlasLanguage = lang.startsWith('zh') ? 'zh' : lang === 'ja' ? 'ja' : 'en';
+      destination.searchParams.set('lang', atlasLanguage);
+      travelAtlas.href = destination.href;
+    }
     const explore = document.querySelector('[data-explore]');
     const path = root.dataset.locale ? '../' : '';
     if (explore && location.protocol !== 'file:') {
