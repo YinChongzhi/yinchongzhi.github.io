@@ -8,6 +8,10 @@ The static homepage and the TPHT explorer are available in English, Simplified C
 
 GitHub Pages serves the files in the `main` branch root. Edit the two root templates (`index.html`, `tpht/index.html`) and their dictionaries, then run `node scripts/build-pages.mjs` to refresh all HTML, reciprocal language links, canonical metadata and the sitemap. Do not edit generated language subdirectories. Keep the profile modification timestamp and the generator's sitemap dates accurate when publishing changes. Check all language versions via HTTP before publishing.
 
+Run `node scripts/build-pages.mjs` after editing the Japan Travel Atlas or station too. The generator refreshes each page's Content Security Policy, including the exact hashes of the inline scripts and stylesheet in the atlas. Review changes to those blocks before building. Run `node --test scripts/security.test.mjs` before pushing.
+
+For atlas releases, test with disposable ratings: reject an invalid backup, cancel a replacement, simulate unavailable storage, and check that only the personal HTML download includes the ratings. Verify that opening the atlas does not contact GeoJS; IP estimation and the map are opt-in.
+
 ## Research content
 
 - `assets/research-copy.js` and `assets/tpht/copy.js` are the two dictionaries. Keep their respective language key sets aligned. Localized leaf elements use `data-copy`; avoid nesting elements of the same type inside them.

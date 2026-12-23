@@ -2,6 +2,8 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self'; style-src-attr 'none'; font-src 'self'; img-src 'self' data:; connect-src 'self'">
+  <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#102f32">
   <meta data-i18n-content="metaDescription" name="description" content="扳动道岔，登上小小的列车，去四个不可能的地方。一个离线互动作品。">
@@ -28,11 +30,11 @@
           <div class="scene-viewport" id="scene-viewport"><div class="scene-surface" id="scene-surface">
           <canvas id="scene" aria-label="悬浮在夜色中的铁路，连接折纸海、倒置果园、月亮修理铺和未寄出的城。使用地图上的站名按钮选择目的地。"></canvas>
           <div class="map-labels" id="map-labels">
-            <button class="station-label selected" data-station="0" style="--x:20.5%;--y:48.5%" aria-pressed="true"><span class="station-number">01</span><span id="map-name-0">折纸海</span><span class="station-dot"></span></button>
-            <button class="station-label" data-station="1" style="--x:43%;--y:31.5%" aria-pressed="false"><span class="station-number">02</span><span id="map-name-1">倒置果园</span><span class="station-dot"></span></button>
-            <button class="station-label" data-station="2" style="--x:78.5%;--y:42%" aria-pressed="false"><span class="station-number">03</span><span id="map-name-2">月亮修理铺</span><span class="station-dot"></span></button>
-            <button class="station-label" data-station="3" style="--x:79%;--y:80%" aria-pressed="false"><span class="station-number">04</span><span id="map-name-3">未寄出的城</span><span class="station-dot"></span></button>
-            <button class="station-label secret" data-station="4" style="--x:14%;--y:80.5%" aria-pressed="false" hidden><span class="station-number">05</span><span id="secret-name">无名之站</span><span class="station-dot"></span></button>
+            <button class="station-label selected" data-station="0" aria-pressed="true"><span class="station-number">01</span><span id="map-name-0">折纸海</span><span class="station-dot"></span></button>
+            <button class="station-label" data-station="1" aria-pressed="false"><span class="station-number">02</span><span id="map-name-1">倒置果园</span><span class="station-dot"></span></button>
+            <button class="station-label" data-station="2" aria-pressed="false"><span class="station-number">03</span><span id="map-name-2">月亮修理铺</span><span class="station-dot"></span></button>
+            <button class="station-label" data-station="3" aria-pressed="false"><span class="station-number">04</span><span id="map-name-3">未寄出的城</span><span class="station-dot"></span></button>
+            <button class="station-label secret" data-station="4" aria-pressed="false" hidden><span class="station-number">05</span><span id="secret-name">无名之站</span><span class="station-dot"></span></button>
           </div>
           <div class="depot-label" id="depot-label"><span>00</span> <span class="depot-name" data-i18n="here">此时此地</span> <small data-i18n="hereEn">YOU ARE HERE</small></div>
           </div></div>

@@ -1,5 +1,6 @@
 // Generate static language versions from the two root pages; run with Node, no install.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 const base = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -16,10 +17,45 @@ const labels = {en:'EN', 'zh-Hans':'简', 'zh-Hant':'繁', ja:'日', ko:'한', a
 const locales = Object.keys(labels);
 const origin = 'https://yinchongzhi.github.io/';
 const urls = [];
+// GitHub Pages serves static HTML. Keep the policy ahead of any executable
+// content, including the first-paint theme script in the downloadable atlas.
+function withPolicy(html, kind) {
+  const atlas = kind === 'atlas';
+  const charset = '<meta charset="utf-8">';
+  if (!html.includes(charset)) throw Error('Missing charset in '+kind);
+  const digest = body => "'sha256-"+createHash('sha256').update(body.replace(/\r\n?/g,'\n')).digest('base64')+"'";
+  let scripts = "'self'", styles = "'self'";
+  if (atlas) {
+    const blocks = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+      .filter(([,attrs]) => !attrs.includes('type="application/json"'));
+    const css = [...html.matchAll(/<style>([\s\S]*?)<\/style>/gi)];
+    if (blocks.length !== 3 || blocks[0][1] || blocks[1][1] !== ' data-mirror-runtime' ||
+        blocks[2][1] || css.length !== 1) throw Error('Review changes to atlas scripts or styles');
+    scripts = blocks.map(([, ,code]) => digest(code)).join(' ');
+    styles = digest(css[0][1]);
+  }
+  const rules = [
+    "default-src 'none'", "base-uri 'none'", "object-src 'none'", "frame-src 'none'",
+    "form-action 'none'", 'script-src '+scripts, "script-src-attr 'none'",
+    'style-src '+styles, "style-src-attr 'none'", "font-src 'self'",
+    "img-src 'self' data:"+(atlas?' https://tile.openstreetmap.org':''),
+    "connect-src 'self'"+(atlas?' https://get.geojs.io/v1/ip/geo.json':''),
+  ];
+  if (kind === 'home') rules.push("media-src 'self' https://zenodo.org");
+  if (kind === 'tpht') rules.push("media-src 'self' blob:");
+  const policy = '<meta http-equiv="Content-Security-Policy" content="'+rules.join('; ')+'">';
+  const referrer = '<meta name="referrer" content="'+(atlas?'strict-origin-when-cross-origin':'no-referrer')+'">';
+  return html.replace(/\n  <meta (?:http-equiv="Content-Security-Policy"|name="referrer") content="[^"]*">/g,'')
+    .replace(charset, charset+'\n  '+policy+'\n  '+referrer);
+}
 const escape = text => text.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
 function textContent(template, copy) {
   function value(key) {
     if (typeof copy[key] !== 'string') throw Error('Missing copy: '+key);
+    // Translations use only these two formatting elements, including in RTL text.
+    if (copy[key].replace(/<span>|<\/span>|<bdi dir="ltr">|<\/bdi>/g,'').includes('<')) {
+      throw Error('Unexpected markup in translation: '+key);
+    }
     return copy[key];
   }
   // data-copy marks leaf elements; inline formatting may use different child tags.
@@ -69,9 +105,14 @@ for (const dir of ['', 'tpht/']) {
       const target = locale && (lang.startsWith('zh') ? 'zh' : lang === 'ja' ? 'ja' : 'en');
       out = out.replace(/(data-atlas-link href="https:\/\/yinchongzhi\.github\.io\/japan-travel\/)(?:\?lang=\w+)?"/, '$1'+(target ? '?lang='+target : '')+'"');
     }
-    write(path(locale)+'index.html', out);
+    write(path(locale)+'index.html', withPolicy(out, dir ? 'tpht' : 'home'));
     urls.push(url);
   }
+}
+for (const [file,kind] of [['japan-travel/index.html','atlas'],['impossible-station/index.html','station']]) {
+  const html = read(file);
+  const secured = withPolicy(html,kind);
+  if (html !== secured) write(file, secured);
 }
 write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+
   [...urls, origin+'japan-travel/'].map(url=>'  <url><loc>'+url+'</loc><lastmod>'+(url.startsWith(origin+'tpht/') ? '2026-12-12' : '2026-12-18')+'</lastmod></url>').join('\n')+'\n</urlset>\n');

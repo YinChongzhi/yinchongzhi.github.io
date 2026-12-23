@@ -23,6 +23,30 @@ function prefersReducedMotion() {
   return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+// Only the two formatting tokens in the static translations create elements.
+function setCopy(node, value) {
+  if (typeof value !== 'string') return;
+  if (!value.includes('<')) {
+    node.textContent = value;
+    return;
+  }
+  const content = document.createDocumentFragment();
+  let parent = content;
+  for (const token of value.split(/(<span>|<\/span>|<bdi dir="ltr">|<\/bdi>)/g)) {
+    if (token === '<span>' || token === '<bdi dir="ltr">') {
+      const child = document.createElement(token === '<span>' ? 'span' : 'bdi');
+      if (child.localName === 'bdi') child.dir = 'ltr';
+      parent.append(child);
+      parent = child;
+    } else if (token === '</span>' || token === '</bdi>') {
+      parent = parent.parentNode || content;
+    } else if (token) {
+      parent.append(token);
+    }
+  }
+  node.replaceChildren(content);
+}
+
 function applyLanguage(requestedLanguage, animate, persist) {
   const lang = requestedLanguage;
   const meta = languageMeta[lang];
@@ -37,7 +61,7 @@ function applyLanguage(requestedLanguage, animate, persist) {
   const update = () => {
     copyNodes.forEach((node) => {
       const value = translations[lang][node.dataset.copy];
-      if (value !== undefined) node.innerHTML = value;
+      setCopy(node, value);
     });
     ariaNodes.forEach((node) => {
       const value = translations[lang][node.dataset.copyAria];
@@ -185,7 +209,7 @@ function setCinematicEggHint(copyKey) {
   cinematicEggCloseHint.dataset.copy = copyKey;
   const lang = document.documentElement.dataset.language || 'en';
   const value = translations[lang]?.[copyKey] ?? translations.en[copyKey];
-  if (value !== undefined) cinematicEggCloseHint.innerHTML = value;
+  setCopy(cinematicEggCloseHint, value);
 }
 
 function markCinematicEggEnded(copyKey = 'cinematicEggCloseHint') {
