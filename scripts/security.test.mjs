@@ -13,7 +13,7 @@ const hashes = text => "'sha256-"+createHash('sha256').update(text.replace(/\r\n
 test('all published pages set a restrictive policy before their first script', () => {
   for (const dir of [...locales, ...locales.map(l=>'tpht/'+l), 'impossible-station/', 'japan-travel/']) {
     const html = read(dir+'index.html');
-    const meta = html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/);
+    const meta = html.match(/<meta (?:id="atlasPolicy" )?http-equiv="Content-Security-Policy" content="([^"]+)">/);
     assert.ok(meta && meta.index < html.indexOf('<script'), dir);
     const rules = meta[1].split('; ');
     for (const name of ['default-src','base-uri','object-src','form-action','frame-src','script-src-attr']) {
@@ -36,8 +36,12 @@ test('the published atlas is empty of personal state and has matching hashes', (
     .filter(([,attrs])=>!attrs.includes('type="application/json"'));
   assert.equal(scripts.length, 3);
   assert.ok(policy.includes('script-src '+scripts.map(m=>hashes(m[2])).join(' ')));
-  assert.ok(policy.includes('style-src '+hashes(atlas.match(/<style>([\s\S]*?)<\/style>/)[1])));
-  assert.equal((atlas.match(/\bdetectIPOrigin\(/g)||[]).length, 2); // declaration and click
+  assert.ok(policy.includes('style-src '+hashes(atlas.match(/<style id="atlasStyle">([\s\S]*?)<\/style>/)[1])));
+  for (const rule of ["worker-src 'none'", "style-src-attr 'none'", "img-src data: https://tile.openstreetmap.org",
+    "connect-src 'self' https://get.geojs.io/v1/ip/geo.json"]) assert.ok(policy.includes(rule),rule);
+  assert.equal((atlas.match(/http-equiv="Content-Security-Policy"/g)||[]).length,1);
+  assert.ok(atlas.includes("if(autoIpEnabled)detectIPOrigin()"));
+  assert.ok(atlas.includes("localStorage.getItem(IP_PREFERENCE)==='on'"));
   assert.ok(atlas.includes("$('detectOrigin').addEventListener('click',()=>detectIPOrigin(true))"));
 });
 
@@ -48,22 +52,41 @@ function fixture() {
     assert.ok(i>=0 && j>i, 'Missing atlas code: '+a);
     return atlas.slice(i,j);
   };
-  const saved = [], prompts = [], ui = {};
+  const saved = [], prompts = [];
+  const dialog = {open:false, dataset:{}, showModal(){this.open=true;},close(){this.open=false;}};
+  const controls = {importDialog:dialog,importError:{},importFile:{},saveStatus:{}};
   const context = {
     state: {ratings:{example:{interest:3}},legacy:{version:1,scores:{A:4}}},
     saved, prompts, allow:false, storageOK:true, lockedRecord:null, STORAGE:'test',
-    localStorage:{setItem:(_,json)=>saved.push(JSON.parse(json))},
-    $:()=>ui, ask:msg=>{prompts.push(msg);return context.allow;}, tr:text=>text,
-    toast:()=>{}, renderActive:()=>{}, renderBackupStatus:()=>{}
+    atlasTopLevel:true,protectSavedCopy:false,pendingImport:null,importEpoch:0,
+    prefById:new Map(),spotById:new Map(),localStorage:{setItem:(_,json)=>saved.push(JSON.parse(json))},
+    $:id=>controls[id], ask:msg=>{prompts.push(msg);return context.allow;}, tr:text=>text,
+    textHTML:String,esc:String,toast:()=>{}, renderActive:()=>{}, renderBackupStatus:()=>{}
   };
   runInNewContext(
-    slice('function isRecord(value)', 'let embedded=')+
+    slice('function record(value)', 'let embedded=')+
     slice('function persist(next)', 'function rating(id)')+
     slice('function csvCell(v)', 'function exportCSV()')+
-    slice('async function importJSONV6(file)', 'function renderImportPreview()'), context);
-  context.open = data => context.importJSONV6({size:200,text:async()=>JSON.stringify(data)});
+    slice('async function importJSONV6(file)', 'function initializeV6()'), context);
+  context.open = async data => {
+    await context.importJSONV6({name:'test.json',size:200,text:async()=>JSON.stringify(data)});
+    if(dialog.open)context.applyImport();
+  };
+  context.dialog=dialog;
   return context;
 }
+
+test('opening the atlas cannot enable automatic IP lookup without a prior opt-in', () => {
+  const source=atlas.slice(atlas.indexOf('const IP_PREFERENCE='),atlas.indexOf('function compactGeoStatus'));
+  for(const preference of [null,'off','unknown','on']){
+    const requests=[], toggle={addEventListener(){}};
+    const context={DATA:{assetMode:'mirror'},location:{protocol:'https:'},$:()=>toggle,
+      localStorage:{getItem:()=>preference},detectIPOrigin:()=>requests.push('ip')};
+    runInNewContext(source+';setupAutoIp();if(autoIpEnabled)detectIPOrigin();', context);
+    assert.equal(requests.length,preference==='on'?1:0);
+    assert.equal(toggle.checked,preference==='on');
+  }
+});
 
 test('invalid or inconsistent records cannot overwrite a backup', async () => {
   const app=fixture();
@@ -74,6 +97,7 @@ test('invalid or inconsistent records cannot overwrite a backup', async () => {
                      {version:1,schemaVersion:2,scores:{B:5}},{version:1,scores:{B:5},nested}]) {
     await app.open(data);
   }
+  assert.equal(app.dialog.open,false);
   assert.equal(app.prompts.length,0);
   assert.equal(app.saved.length,0);
   assert.equal(app.state.legacy.scores.A,4);
@@ -84,6 +108,7 @@ test('cancel, write failure and recovery mode preserve legacy data; consent repl
   await app.open(incoming);
   assert.equal(app.prompts.length,1);
   assert.equal(app.saved.length,0);
+  assert.equal(app.dialog.open,true);
   app.allow=true;
   const store=app.localStorage;
   app.localStorage={setItem(){throw Error('Unavailable')}};
@@ -96,6 +121,7 @@ test('cancel, write failure and recovery mode preserve legacy data; consent repl
   assert.equal(app.state.legacy.scores.A,4);
   app.lockedRecord=null;
   await app.open(incoming);
+  assert.equal(app.dialog.open,false);
   assert.equal(app.saved.length,1);
   assert.equal(app.saved[0].legacy.scores.B,5);
   assert.equal(app.state.ratings.example.interest,3);

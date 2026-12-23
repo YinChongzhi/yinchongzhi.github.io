@@ -28,23 +28,35 @@ function withPolicy(html, kind) {
   if (atlas) {
     const blocks = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
       .filter(([,attrs]) => !attrs.includes('type="application/json"'));
-    const css = [...html.matchAll(/<style>([\s\S]*?)<\/style>/gi)];
-    if (blocks.length !== 3 || blocks[0][1] || blocks[1][1] !== ' data-mirror-runtime' ||
-        blocks[2][1] || css.length !== 1) throw Error('Review changes to atlas scripts or styles');
+    const css = [...html.matchAll(/<style id="atlasStyle">([\s\S]*?)<\/style>/gi)];
+    if (blocks.length !== 3 || blocks[0][1] !== ' id="atlasTheme"' || blocks[1][1] !== ' data-mirror-runtime' ||
+        blocks[2][1] !== ' id="atlasCode"' || css.length !== 1 || (html.match(/<style\b/gi)||[]).length !== 1) throw Error('Review changes to atlas scripts or styles');
     scripts = blocks.map(([, ,code]) => digest(code)).join(' ');
     styles = digest(css[0][1]);
+    // Keep the downloadable atlas in sync with the source generator.
+    // Pin only its three trusted code elements. Never authorize extra blocks.
+    const atlasRules = [
+      "default-src 'none'", "base-uri 'none'", "object-src 'none'", "form-action 'none'",
+      "frame-src 'none'", "worker-src 'none'", "script-src "+scripts, "script-src-attr 'none'",
+      "style-src "+styles, "style-src-attr 'none'", "img-src data: https://tile.openstreetmap.org",
+      "connect-src 'self' https://get.geojs.io/v1/ip/geo.json"
+    ];
+    const meta = /<meta id="atlasPolicy" http-equiv="Content-Security-Policy" content="[^"]+">/g;
+    if ((html.match(meta)||[]).length !== 1 || !html.startsWith(charset+'<meta id="atlasPolicy"',html.indexOf(charset)) ||
+        !html.includes('<meta name="referrer" content="strict-origin">')) throw Error('Review atlas policy markup');
+    return html.replace(meta, '<meta id="atlasPolicy" http-equiv="Content-Security-Policy" content="'+atlasRules.join('; ')+'">');
   }
   const rules = [
     "default-src 'none'", "base-uri 'none'", "object-src 'none'", "frame-src 'none'",
     "form-action 'none'", 'script-src '+scripts, "script-src-attr 'none'",
     'style-src '+styles, "style-src-attr 'none'", "font-src 'self'",
-    "img-src 'self' data:"+(atlas?' https://tile.openstreetmap.org':''),
-    "connect-src 'self'"+(atlas?' https://get.geojs.io/v1/ip/geo.json':''),
+    "img-src 'self' data:",
+    "connect-src 'self'",
   ];
   if (kind === 'home') rules.push("media-src 'self' https://zenodo.org");
   if (kind === 'tpht') rules.push("media-src 'self' blob:");
   const policy = '<meta http-equiv="Content-Security-Policy" content="'+rules.join('; ')+'">';
-  const referrer = '<meta name="referrer" content="'+(atlas?'strict-origin-when-cross-origin':'no-referrer')+'">';
+  const referrer = '<meta name="referrer" content="no-referrer">';
   return html.replace(/\n  <meta (?:http-equiv="Content-Security-Policy"|name="referrer") content="[^"]*">/g,'')
     .replace(charset, charset+'\n  '+policy+'\n  '+referrer);
 }
@@ -115,5 +127,5 @@ for (const [file,kind] of [['japan-travel/index.html','atlas'],['impossible-stat
   if (html !== secured) write(file, secured);
 }
 write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+
-  [...urls, origin+'japan-travel/'].map(url=>'  <url><loc>'+url+'</loc><lastmod>'+(url.startsWith(origin+'tpht/') ? '2026-12-12' : '2026-12-18')+'</lastmod></url>').join('\n')+'\n</urlset>\n');
+  [...urls, origin+'japan-travel/'].map(url=>'  <url><loc>'+url+'</loc><lastmod>'+(url.startsWith(origin+'tpht/') ? '2026-12-12' : url===origin+'japan-travel/' ? '2026-12-23' : '2026-12-18')+'</lastmod></url>').join('\n')+'\n</urlset>\n');
 console.log('Built '+urls.length+' pages.');
